@@ -1,0 +1,23 @@
+name: Verify opponent board recap
+on:
+  push:
+    branches: [verify/opponent-board-recap]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: node scripts/test-opponent-board-recap-894.mjs
+      - run: node --import tsx scripts/verify-redaction.mts
+      - run: node --import tsx scripts/verify-online-local.mts
+      - run: npm run build
